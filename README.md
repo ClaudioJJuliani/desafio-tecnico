@@ -32,17 +32,18 @@ Cada cliente possui tickets de suporte. Um ticket representa uma solicitação a
 - nome do cliente
 - título
 - descrição
-- status
-- prioridade
+- status (`open`, `in_progress`, `closed`)
+- prioridade (`low`, `medium`, `high`)
+- resumo de resolução (obrigatório apenas quando o ticket é fechado)
 - data de criação
 - data de atualização
 
 Queremos uma solução fullstack mínima que permita:
 
 - criar um ticket
-- listar tickets
-- filtrar tickets por status
+- listar tickets com paginação e filtro por status
 - visualizar o detalhe de um ticket
+- atualizar o status de um ticket
 
 ## O Que Esperamos Que Você Pense
 
@@ -58,14 +59,25 @@ Mesmo sendo um recorte pequeno, queremos observar como você toma decisões sobr
 - organização da entrega
 - uso responsável de IA
 
+## Regras de Negócio
+
+Estas regras precisam ser respeitadas pela solução:
+
+1. Um ticket nasce com status `open`.
+2. As transições de status permitidas são: `open` → `in_progress`, `open` → `closed`, `in_progress` → `closed`.
+3. Nenhuma outra transição é permitida. Tentar uma transição inválida deve retornar erro.
+4. Para fechar um ticket (`closed`), o campo `resolution_summary` é obrigatório.
+5. `created_at` e `updated_at` são gerados pelo servidor, nunca enviados pelo cliente.
+6. `status` e `prioridade` devem ser valores controlados (enum ou equivalente).
+
 ## Requisitos Funcionais
 
 Sua solução deve permitir:
 
-1. Criar um ticket com os campos mínimos necessários.
-2. Listar tickets.
-3. Filtrar tickets por status.
-4. Buscar o detalhe de um ticket pelo identificador.
+1. Criar um ticket com os campos necessários.
+2. Listar tickets com paginação e filtro por status.
+3. Buscar o detalhe de um ticket pelo identificador.
+4. Atualizar o status de um ticket, respeitando as regras de transição.
 5. Exibir essas informações em uma interface simples.
 
 ## Requisitos Técnicos
@@ -77,9 +89,14 @@ Ainda assim, esperamos ver fundamentos sólidos:
 - API HTTP coerente
 - uso apropriado de verbos e status codes
 - payloads consistentes
+- envelope de erro padronizado (estrutura fixa para todos os erros da API)
 - validação de entrada
 - persistência relacional ou outra modelagem que você consiga justificar
 - organização mínima entre camadas
+- pelo menos 3 testes automatizados cobrindo:
+  - criação de ticket com sucesso
+  - erro de validação (ex: campo obrigatório ausente)
+  - regra de negócio (ex: transição de status inválida)
 - instruções claras para rodar
 
 ## Restrições Intencionais
@@ -121,6 +138,7 @@ Seu Pull Request deve explicar, de forma objetiva:
 ### 1. Entendimento do problema
 
 - Você modelou bem os recursos?
+- As regras de negócio foram implementadas corretamente?
 - Sua solução resolve o problema principal sem desviar para complexidade desnecessária?
 
 ### 2. Fundamentos HTTP/REST
@@ -129,11 +147,13 @@ Seu Pull Request deve explicar, de forma objetiva:
 - Os verbos HTTP foram bem usados?
 - Os status codes são coerentes?
 - O contrato request/response é consistente?
+- O envelope de erro é padronizado e útil para o consumidor?
 
 ### 3. Modelagem de dados
 
 - A estrutura de persistência faz sentido?
 - Existem constraints, enumerações ou decisões que melhoram consistência?
+- As regras de transição de status estão refletidas no modelo?
 - Houve simplicidade sem empobrecimento?
 
 ### 4. Organização da solução
@@ -142,20 +162,26 @@ Seu Pull Request deve explicar, de forma objetiva:
 - O código é legível?
 - O projeto é fácil de entender e rodar?
 
-### 5. Qualidade de decisão
+### 5. Testes
+
+- Os cenários escolhidos fazem sentido?
+- Cobrem happy path, validação e regra de negócio?
+- Os testes são claros e fáceis de entender?
+
+### 6. Qualidade de decisão
 
 - As decisões estão justificadas?
 - Você reconhece limitações?
 - Você sabe o que deixaria para uma próxima iteração?
 
-### 6. Fluxo de trabalho
+### 7. Fluxo de trabalho
 
 - Branch organizada
 - Commits compreensíveis
 - Pull Request claro
 - Comunicação técnica objetiva
 
-### 7. Defesa técnica da solução
+### 8. Defesa técnica da solução
 
 - Clareza ao explicar decisões
 - Consistência entre o que foi implementado e o que foi justificado
@@ -188,10 +214,12 @@ Uma boa entrega pode ser pequena.
 
 Exemplo de recorte aceitável:
 
-- backend com 3 endpoints principais
+- backend com 4 endpoints principais
 - banco com 1 tabela principal
-- frontend com 2 telas simples
-- validação básica
+- frontend com 2 a 3 telas simples
+- regras de transição implementadas
+- envelope de erro padronizado
+- 3 testes automatizados
 - documentação objetiva
 
 ## Estrutura Inicial Sugerida

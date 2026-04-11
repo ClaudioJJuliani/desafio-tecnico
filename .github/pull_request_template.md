@@ -17,8 +17,17 @@ Liste os endpoints criados, verbos HTTP, principais payloads e status codes.
 Se quiser, use um formato como este:
 
 - `POST /tickets`
-- `GET /tickets?status=open`
+- `GET /tickets?status=open&page=1&per_page=20`
 - `GET /tickets/:id`
+- `PATCH /tickets/:id/status`
+
+## Envelope de Erro
+
+Descreva a estrutura padrão de erro da API e dê um exemplo.
+
+## Regras de Negócio
+
+Explique como implementou as regras de transição de status e a obrigatoriedade de `resolution_summary` no fechamento.
 
 ## Modelagem de Dados
 
@@ -39,6 +48,10 @@ Se existir, inclua exemplos curtos de request/response ou passos para reproduzir
 ## Limitações Conhecidas
 
 Liste o que ficou simplificado, incompleto ou fora do escopo.
+
+## Testes
+
+Explique os cenários cobertos e por que escolheu esses.
 
 ## Próximos Passos
 
